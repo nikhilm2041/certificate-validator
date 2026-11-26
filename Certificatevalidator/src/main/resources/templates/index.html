@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustMe | PDF Signature Validator</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme.js}" defer></script>
+</head>
+
+<body>
+
+    <header class="page-topbar">
+
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark">T</span>
+            <span>TrustMe</span>
+        </a>
+
+        <button type="button" class="theme-toggle" id="themeToggle"
+                aria-label="Toggle color theme">
+
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark Mode</span>
+
+        </button>
+
+    </header>
+
+    <main class="upload-page">
+
+        <section class="upload-card">
+
+            <div class="upload-icon">🔐</div>
+
+            <h1>PDF Signature Validator</h1>
+
+            <p class="upload-subtitle">
+                Verify digital signatures and certificate trust
+                in your PDF documents.
+            </p>
+
+            <form th:action="@{/validate}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="upload-form">
+
+                <label for="pdfFile" class="file-label">
+                    Select your PDF document
+                </label>
+
+                <input type="file"
+                       id="pdfFile"
+                       name="file"
+                       accept=".pdf,application/pdf"
+                       required>
+
+                <p class="file-hint">
+                    Maximum file size: 25 MB
+                </p>
+
+                <button type="submit"
+                        class="btn btn-primary upload-button">
+                    Validate PDF
+                </button>
+
+            </form>
+
+            <div th:if="${error}" class="alert alert-error">
+                <span th:text="${error}"></span>
+            </div>
+
+            <div class="upload-information">
+
+                <h3>What does TrustMe check?</h3>
+
+                <ul>
+                    <li>Digital signature authenticity</li>
+                    <li>PDF document integrity and ByteRange</li>
+                    <li>Signer certificate validity</li>
+                    <li>Certificate chain and trusted root</li>
+                    <li>Key Usage and Extended Key Usage</li>
+                    <li>Certificate revocation status</li>
+                </ul>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>TrustMe &copy; 2026 | PDF Digital Signature Validator</p>
+    </footer>
+
+</body>
+</html>

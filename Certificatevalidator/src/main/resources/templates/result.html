@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TrustMe | Validation Report</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme.js}" defer></script>
+</head>
+
+<body>
+
+    <!-- TOP NAVIGATION -->
+    <header class="page-topbar">
+
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark">T</span>
+            <span>TrustMe</span>
+        </a>
+
+        <button type="button"
+                class="theme-toggle"
+                id="themeToggle"
+                aria-label="Toggle color theme">
+
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Dark Mode</span>
+
+        </button>
+
+    </header>
+
+
+    <main class="report-container">
+
+        <!-- REPORT HEADER -->
+        <section class="report-header">
+
+            <div>
+
+                <p class="eyebrow">DOCUMENT VERIFICATION</p>
+
+                <h1>PDF Validation Report</h1>
+
+                <p class="report-subtitle">
+                    Detailed digital signature and certificate analysis
+                </p>
+
+            </div>
+
+            <div class="file-name">
+
+                <span class="file-name-label">Validated document</span>
+
+                <strong th:text="${fileName != null ? fileName : 'PDF Document'}">
+                    PDF Document
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <!-- REPORT GRID -->
+        <section class="report-grid">
+
+
+            <!-- =====================================
+                 LEFT COLUMN
+            ====================================== -->
+            <div class="report-column">
+
+
+                <!-- DIGITAL SIGNATURE -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Digital Signature</h2>
+
+                        <span class="status-badge"
+                              th:classappend="${result.signatureValid} ? ' status-pass' : ' status-fail'"
+                              th:text="${result.signatureValid} ? 'VALID' : 'INVALID'">
+                            UNKNOWN
+                        </span>
+
+                    </div>
+
+                    <p class="card-description"
+                       th:text="${result.signatureDetails}">
+                        Signature verification details
+                    </p>
+
+                </article>
+
+
+                <!-- DOCUMENT INTEGRITY -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Document Integrity</h2>
+
+                        <span class="status-badge"
+                              th:classappend="${result.documentIntegrityValid} ? ' status-pass' : ' status-fail'"
+                              th:text="${result.documentIntegrityValid} ? 'VALID' : 'INVALID'">
+                            UNKNOWN
+                        </span>
+
+                    </div>
+
+                    <p class="card-description"
+                       th:text="${result.integrityDetails}">
+                        Document integrity details
+                    </p>
+
+
+                    <div class="byte-range-section">
+
+                        <h3>PDF ByteRange Information</h3>
+
+                        <div class="byte-range-grid">
+
+                            <div class="byte-range-item">
+
+                                <span>Before Signature Offset</span>
+
+                                <strong th:text="${result.beforeSignatureOffset}">
+                                    Not available
+                                </strong>
+
+                            </div>
+
+
+                            <div class="byte-range-item">
+
+                                <span>Before Signature Length</span>
+
+                                <strong th:text="${result.beforeSignatureLength}">
+                                    Not available
+                                </strong>
+
+                            </div>
+
+
+                            <div class="byte-range-item">
+
+                                <span>After Signature Offset</span>
+
+                                <strong th:text="${result.afterSignatureOffset}">
+                                    Not available
+                                </strong>
+
+                            </div>
+
+
+                            <div class="byte-range-item">
+
+                                <span>After Signature Length</span>
+
+                                <strong th:text="${result.afterSignatureLength}">
+                                    Not available
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="detail-row">
+
+                            <span>ByteRange Status</span>
+
+                            <strong th:text="${result.byteRangeStatus}">
+                                Not checked
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <!-- SIGNER INFORMATION -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+                        <h2>Signer Information</h2>
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Signer Name</span>
+
+                        <strong th:text="${result.signerCommonName != null ? result.signerCommonName : result.signerName}">
+                            Unknown
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+                <!-- ISSUER INFORMATION -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+                        <h2>Issuer Information</h2>
+                    </div>
+
+                    <div class="detail-row">
+
+                        <span>Issuer Name</span>
+
+                        <strong th:text="${result.issuerCommonName}">
+                            Not available
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+                <!-- CERTIFICATE VALIDITY -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Certificate Validity</h2>
+
+                        <!-- VALID -->
+                        <span class="status-badge status-pass"
+                              th:if="${result.certificateDateValid}">
+                            VALID
+                        </span>
+
+                        <!-- EXPIRED -->
+                        <span class="status-badge status-fail"
+                              th:if="${!result.certificateDateValid
+                              and result.certificateDateDetails != null
+                              and #strings.startsWith(result.certificateDateDetails, 'EXPIRED')}">
+                            EXPIRED
+                        </span>
+
+                        <!-- NOT YET VALID -->
+                        <span class="status-badge status-fail"
+                              th:if="${!result.certificateDateValid
+                              and result.certificateDateDetails != null
+                              and #strings.startsWith(result.certificateDateDetails, 'NOT YET VALID')}">
+                            NOT YET VALID
+                        </span>
+
+                        <!-- NOT AVAILABLE -->
+                        <span class="status-badge"
+                              th:if="${result.certificateDateDetails == null
+                              or (result.certificateDateDetails != null
+                              and !#strings.startsWith(result.certificateDateDetails, 'EXPIRED')
+                              and !#strings.startsWith(result.certificateDateDetails, 'NOT YET VALID')
+                              and !result.certificateDateValid)}">
+                            NOT AVAILABLE
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail-row">
+
+                        <span>Validity Period</span>
+
+                        <strong th:text="${result.certificateValidityPeriod}">
+                            Not available
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-row"
+                         th:if="${result.certificateNotBefore != null
+                         and result.certificateNotBefore != 'NOT AVAILABLE'}">
+
+                        <span>Issued On</span>
+
+                        <strong th:text="${result.certificateNotBefore}">
+                            Not available
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-row"
+                         th:if="${result.certificateNotAfter != null
+                         and result.certificateNotAfter != 'NOT AVAILABLE'}">
+
+                        <span>Expires On</span>
+
+                        <strong th:text="${result.certificateNotAfter}">
+                            Not available
+                        </strong>
+
+                    </div>
+
+
+                    <p class="card-description"
+                       th:text="${result.certificateDateDetails}">
+                        Certificate date details
+                    </p>
+
+                </article>
+
+
+            </div>
+            <!-- END LEFT COLUMN -->
+
+
+            <!-- =====================================
+                 RIGHT COLUMN
+            ====================================== -->
+            <div class="report-column">
+
+
+                <!-- CERTIFICATE CHAIN -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Certificate Chain</h2>
+
+                        <span class="status-badge"
+                              th:classappend="${result.certificateChainTrusted} ? ' status-pass' : ' status-fail'"
+                              th:text="${result.certificateChainTrusted} ? 'TRUSTED' : 'NOT TRUSTED'">
+                            UNKNOWN
+                        </span>
+
+                    </div>
+
+
+                    <p class="card-description"
+                       th:text="${result.certificateChainStatus}">
+                        Certificate chain status
+                    </p>
+
+
+                    <div class="certificate-chain"
+                         th:if="${result.certificateChain != null and !result.certificateChain.isEmpty()}">
+
+                        <div class="chain-item"
+                             th:each="certificate, stat : ${result.certificateChain}">
+
+                            <span class="chain-number"
+                                  th:text="${stat.index + 1}">
+                                1
+                            </span>
+
+                            <div class="chain-content">
+
+                                <strong th:text="${stat.first ? 'Signer Certificate' : (stat.last ? 'Root Certificate' : 'Intermediate Certificate')}">
+                                    Certificate
+                                </strong>
+
+                                <span th:text="${certificate}">
+                                    Certificate name
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="detail-row">
+
+                        <span>Root Certificate</span>
+
+                        <strong th:text="${result.rootCertificateSubject}">
+                            Not identified
+                        </strong>
+
+                    </div>
+
+                </article>
+
+
+                <!-- KEY USAGE -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Key Usage</h2>
+
+                        <span class="status-badge"
+                              th:classappend="${result.keyUsageStatus == 'PASS'} ? ' status-pass' : (${result.keyUsageStatus == 'FAIL'} ? ' status-fail' : ' status-review')"
+                              th:text="${result.keyUsageStatus}">
+                            UNKNOWN
+                        </span>
+
+                    </div>
+
+                    <p class="card-description"
+                       th:text="${result.keyUsageDetails}">
+                        Key usage details
+                    </p>
+
+                </article>
+
+
+                <!-- EXTENDED KEY USAGE -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Extended Key Usage</h2>
+
+                        <span class="status-badge"
+                              th:classappend="${result.ekuStatus == 'PASS'} ? ' status-pass' : (${result.ekuStatus == 'FAIL'} ? ' status-fail' : ' status-review')"
+                              th:text="${result.ekuStatus}">
+                            UNKNOWN
+                        </span>
+
+                    </div>
+
+                    <p class="card-description"
+                       th:text="${result.ekuDetails}">
+                        Extended key usage details
+                    </p>
+
+                </article>
+
+
+                <!-- CERTIFICATE REVOCATION -->
+                <article class="report-card">
+
+                    <div class="card-heading">
+
+                        <h2>Certificate Revocation</h2>
+
+                        <span class="status-badge"
+                              th:classappend="${result.revocationStatus != null and result.revocationStatus.startsWith('REVOKED')} ? ' status-fail' : (${result.revocationStatus == 'NOT REVOKED'} ? ' status-pass' : ' status-review')"
+                              th:text="${result.revocationStatus}">
+                            UNKNOWN
+                        </span>
+
+                    </div>
+
+                    <p class="card-description">
+                        Certificate revocation checking result.
+                    </p>
+
+                </article>
+
+
+            </div>
+            <!-- END RIGHT COLUMN -->
+
+
+        </section>
+        <!-- END REPORT GRID -->
+
+
+        <!-- OVERALL TRUST DECISION -->
+        <section class="overall-card"
+                 th:classappend="${result.overallTrustStatus == 'TRUSTED'} ? ' overall-trusted' : (${result.overallTrustStatus == 'UNTRUSTED'} ? ' overall-untrusted' : ' overall-incomplete')">
+
+            <div class="card-heading">
+
+                <h2>Overall Trust Decision</h2>
+
+                <span class="status-badge"
+                      th:classappend="${result.overallTrustStatus == 'TRUSTED'} ? ' status-pass' : (${result.overallTrustStatus == 'UNTRUSTED'} ? ' status-fail' : ' status-review')"
+                      th:text="${result.overallTrustStatus}">
+                    NOT EVALUATED
+                </span>
+
+            </div>
+
+
+            <h3 th:text="${result.message}">
+                Validation result
+            </h3>
+
+
+            <p class="card-description"
+               th:text="${result.overallTrustDetails}">
+                Overall trust decision details
+            </p>
+
+        </section>
+
+
+        <!-- REPORT ACTIONS -->
+        <div class="report-actions">
+
+            <a th:href="@{/}" class="btn btn-primary">
+                Validate Another PDF
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <p>
+            TrustMe &copy; 2026 | PDF Digital Signature Validator
+        </p>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+
+# Optional intermediate certificates.
+# Add one actual certificate filename per line.
+# Embedded CMS certificates are also considered as candidates.
+doccl2.crt
+e-MudhraCA2014.crt

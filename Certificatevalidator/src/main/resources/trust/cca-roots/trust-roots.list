@@ -1,0 +1,7 @@
+
+# Approved root certificate filenames
+# Each certificate must exist in this same folder.
+
+CCAIndia2022.crt
+CCAIndia2022SPL.crt
+CCAIndia2014.der.cer
